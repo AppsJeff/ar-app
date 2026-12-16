@@ -26,7 +26,7 @@
    "p": "jc",
    "ord": 2,
    "t": "Diz o Caminho",
-   "prod": "Stefan / Masha 10",
+   "prod": "Masha 10 / Stefan",
    "voz": "EVY",
    "etapas": {
     "voz": "nd",
@@ -34,8 +34,8 @@
     "mix": "nd",
     "mas": "nd"
    },
-   "flag": "Confirmar produtor (Stefan ou Masha 10)",
-   "obs": "Masha 10 foi informado primeiro; Stefan depois.",
+   "flag": "",
+   "obs": "Produzida por Masha 10 e Stefan.",
    "prazo": ""
   },
   {
@@ -417,7 +417,7 @@
   {
    "id": "jc-p1",
    "p": "jc",
-   "ok": false,
+   "ok": true,
    "txt": "Confirmar quem produziu “Diz o Caminho”: Stefan (informado depois) ou Masha 10 (informado primeiro)."
   },
   {
