@@ -13,6 +13,8 @@ window.CONFIG = {
   modelo: "gemini-3.5-flash",
   // 3) Produtores que aparecem na lista.
   produtores: ["Stefan", "Masha 10", "DJ 2F", "Caetano", "Tonhão"],
-  // 4) Projetos (código curto: nome). Para criar um projeto novo, acrescente uma linha.
+  // 4) Nome que aparece em "última modificação" e no diário, por e-mail.
+  nomes: { "jefferson.junior@mousik.com": "Jeferson", "ojohngloria@gmail.com": "John" },
+  // 5) Projetos (código curto: nome). Para criar um projeto novo, acrescente uma linha.
   projetos: { jc: "Júlia Cenni", ps: "Piseudo" }
 };

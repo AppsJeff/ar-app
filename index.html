@@ -165,6 +165,7 @@ form.ask textarea{min-height:48px;height:48px;resize:none}
 .nx{grid-column:1/-1;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
 .nx b{color:var(--acc);font-weight:600}
 .nx.done b{color:var(--ok)}
+.who{grid-column:1/-1;font-size:12px;color:var(--mut);border-top:1px solid var(--ln);padding-top:8px}
 .stg{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.stg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.pill{min-width:0;padding:4px 6px}}
 .pill{border-radius:9px;min-height:44px;padding:4px 10px;font-size:12px;line-height:1.2;text-align:left;border:1px solid var(--ln);background:var(--s2);min-width:76px}
@@ -223,6 +224,7 @@ footer{padding:24px 0 40px;font-size:13px}
 <dialog id="dlg">
   <form class="dl" id="mF" method="dialog">
     <h2 id="dT">Música</h2>
+    <div class="muted" id="dU" style="font-size:13px;margin-top:-6px"></div>
     <label>Título<input id="fT" required></label>
     <div class="g2">
       <label>Projeto<select id="fP"></select></label>
@@ -279,7 +281,9 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const fmtD=s=>{if(!s)return'';const[a,b,c]=s.split('-');return c+'/'+b};
 const inP=x=>P==='all'||x.p===P;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const me=()=>auth.currentUser?(auth.currentUser.displayName||auth.currentUser.email.split('@')[0]):'';
+const me=()=>{const u=auth.currentUser;if(!u)return'';return u.displayName||(C.nomes||{})[(u.email||'').toLowerCase()]||(u.email||'').split('@')[0]};
+const when=ms=>{const d=new Date(ms);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+const ult=m=>m.porUlt?`Última modificação: ${m.porUlt}${m.quandoUlt?', '+when(m.quandoUlt):''}`:'';
 
 /* ---------- login ---------- */
 $('#loginF').addEventListener('submit',async ev=>{
@@ -353,12 +357,12 @@ function render(){
   const order=Object.keys(g).sort((a,b)=>(a==='Confirmar status')-(b==='Confirmar status')||g[b].length-g[a].length);
   $('#steps').innerHTML=order.length?order.map(k=>`<div class="grp"><h3>${esc(k)}<span>${g[k].length}</span></h3><div class="chips">${g[k].map(m=>`<button class="chip" data-open="${esc(m.id)}">${esc(m.t)}${P==='all'?' · '+esc(PN[m.p]):''}</button>`).join('')}</div></div>`).join(''):'<p class="muted">Nada pendente.</p>';
   const pd=PD.filter(inP);
-  $('#pends').innerHTML=pd.length?pd.map(x=>`<label class="pend${x.ok?' ok':''}"><input type="checkbox" data-pd="${esc(x.id)}"${x.ok?' checked':''}><p>${esc(x.txt)}<span class="tag">${esc(PN[x.p]||'')}</span></p></label>`).join(''):'<p class="muted">Nenhuma pendência.</p>';
+  $('#pends').innerHTML=pd.length?pd.map(x=>`<label class="pend${x.ok?' ok':''}"><input type="checkbox" data-pd="${esc(x.id)}"${x.ok?' checked':''}><p>${esc(x.txt)}<span class="tag">${esc(PN[x.p]||'')}${x.porUlt?' · '+(x.ok?'resolvida':'reaberta')+' por '+esc(x.porUlt)+(x.quandoUlt?', '+when(x.quandoUlt):''):''}</span></p></label>`).join(''):'<p class="muted">Nenhuma pendência.</p>';
   $('#list').innerHTML=ms.length?ms.map(m=>{const x=next(m),e=m.etapas||{},lt=m.prazo&&m.prazo<today()&&!x.done;
     return`<article class="card${lt?' late':''}"><div><button class="ttl" data-open="${esc(m.id)}">${esc(m.t)}</button>
       <div class="meta">${esc(m.prod||'Produtor a definir')} · ${esc(m.voz||'—')}${P==='all'?' · '+esc(PN[m.p]):''}${m.prazo?' · prazo '+fmtD(m.prazo):''}</div></div>
       <div class="stg">${EK.map(k=>`<button class="pill" data-m="${esc(m.id)}" data-k="${k}" data-s="${esc(e[k]||'pendente')}"><small>${EL[k]}</small>${SL[e[k]||'pendente']}</button>`).join('')}</div>
-      <div class="nx${x.done?' done':''}"><span class="muted">Próximo passo:</span><b>${esc(x.k)}${x.d?' ('+esc(x.d)+')':''}</b>${m.obs?`<span class="muted">· ${esc(m.obs)}</span>`:''}</div></article>`}).join(''):'<p class="muted">Nenhuma música ainda.</p>';
+      <div class="nx${x.done?' done':''}"><span class="muted">Próximo passo:</span><b>${esc(x.k)}${x.d?' ('+esc(x.d)+')':''}</b>${m.obs?`<span class="muted">· ${esc(m.obs)}</span>`:''}</div>${m.porUlt?`<div class="who">${esc(ult(m))}</div>`:''}</article>`}).join(''):'<p class="muted">Nenhuma música ainda.</p>';
   const sel=$('#lMus'),cur=sel.value;
   if(document.activeElement!==sel){sel.innerHTML=`<option value="">Projeto todo</option>`+ms.map(m=>`<option value="${esc(m.id)}">${esc(m.t)}</option>`).join('');sel.value=cur}
   renderLog();
@@ -371,7 +375,7 @@ function renderLog(){
 }
 
 async function addLog(p,tipo,txt,m){try{await setDoc(doc(fs,'registros',uid()),{p,tipo,txt,m:m||'',quando:Date.now(),por:me()})}catch(e){$('#status').textContent='Não consegui salvar o registro.'}}
-async function saveM(m){const{id,...d}=m;try{await setDoc(doc(fs,'musicas',id),d);return true}catch(e){$('#status').textContent='Não consegui salvar. Confira a internet.';return false}}
+async function saveM(m){const{id,...d}=m;d.porUlt=me();d.quandoUlt=Date.now();m.porUlt=d.porUlt;m.quandoUlt=d.quandoUlt;try{await setDoc(doc(fs,'musicas',id),d);return true}catch(e){$('#status').textContent='Não consegui salvar. Confira a internet.';return false}}
 
 document.addEventListener('click',async ev=>{
   const sb=ev.target.closest('#seg button');
@@ -384,13 +388,13 @@ document.addEventListener('click',async ev=>{
 });
 document.addEventListener('change',async ev=>{
   const c=ev.target.closest('[data-pd]');if(!c)return;const x=PD.find(z=>z.id===c.dataset.pd);if(!x)return;
-  try{await setDoc(doc(fs,'pendencias',x.id),{p:x.p,txt:x.txt,ok:c.checked});if(c.checked)addLog(x.p,'Decisão','Pendência resolvida: '+x.txt)}catch(e){c.checked=!c.checked}
+  try{await setDoc(doc(fs,'pendencias',x.id),{p:x.p,txt:x.txt,ok:c.checked,porUlt:me(),quandoUlt:Date.now()});if(c.checked)addLog(x.p,'Decisão','Pendência resolvida: '+x.txt)}catch(e){c.checked=!c.checked}
 });
 
 /* ---------- editar música ---------- */
 function openM(id){
   const m=id?M.find(z=>z.id===id):null;editing=m?m.id:null;
-  $('#dT').textContent=m?'Editar música':'Nova música';
+  $('#dT').textContent=m?'Editar música':'Nova música';$('#dU').textContent=m?ult(m):'';
   $('#fP').innerHTML=PK.map(k=>`<option value="${k}">${esc(PN[k])}</option>`).join('');
   $('#fT').value=m?m.t:'';$('#fP').value=m?m.p:(P==='all'?PK[0]:P);$('#fD').value=m?.prazo||'';
   const cur=m?.prod||'A definir',opts=['A definir',...PRODS];if(!opts.includes(cur))opts.push(cur);
@@ -483,7 +487,7 @@ async function run(q){
   const olds={},by={},created=[];let ok=true;
   ch.forEach(x=>{if(!by[x.m.id]){olds[x.m.id]=x.m;by[x.m.id]={...x.m,etapas:{...(x.m.etapas||{})}}}const nm=by[x.m.id];if(x.c.startsWith('etapas.'))nm.etapas[x.c.slice(7)]=x.v;else nm[x.c]=x.v});
   for(const id in by){if(!(await saveM(by[id])))ok=false}
-  for(const x of pds){try{await setDoc(doc(fs,'pendencias',x.id),{p:x.p,txt:x.txt,ok:true})}catch(e){ok=false}}
+  for(const x of pds){try{await setDoc(doc(fs,'pendencias',x.id),{p:x.p,txt:x.txt,ok:true,porUlt:me(),quandoUlt:Date.now()})}catch(e){ok=false}}
   for(const n of nov){const p=n.projeto,maxo=Math.max(0,...M.filter(z=>z.p===p).map(z=>z.ord||0));const m={id:p+'-'+uid(),p,ord:maxo+1,t:String(n.titulo).trim(),prod:String(n.produtor||'').trim(),voz:String(n.voz||'').trim(),prazo:'',flag:'',obs:'',etapas:{voz:'pendente',prod:'pendente',mix:'pendente',mas:'pendente'}};if(await saveM(m))created.push(m);else ok=false}
   const lp=ch[0]?.m.p||nov[0]?.projeto||pds[0]?.p||(P==='all'?PK[0]:P);
   if(d)await addLog(lp,d.tipo,d.texto+(lines.length?' — Mudou: '+lines.join('; '):''),ch.length===1?ch[0].m.id:'');
@@ -496,7 +500,7 @@ async function run(q){
     const b=document.createElement('button');b.textContent='Desfazer';el.appendChild(b);
     b.addEventListener('click',async()=>{b.disabled=true;
       for(const id in olds)await saveM(olds[id]);
-      for(const x of pds){try{await setDoc(doc(fs,'pendencias',x.id),{p:x.p,txt:x.txt,ok:false})}catch(e){}}
+      for(const x of pds){try{await setDoc(doc(fs,'pendencias',x.id),{p:x.p,txt:x.txt,ok:false,porUlt:me(),quandoUlt:Date.now()})}catch(e){}}
       for(const m of created){try{await deleteDoc(doc(fs,'musicas',m.id))}catch(e){}}
       await addLog(lp,'A&R Digital','Desfeito: '+lines.join('; '));b.textContent='Desfeito'});
   });
