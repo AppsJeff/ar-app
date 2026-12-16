@@ -95,7 +95,7 @@ header h1{font-size:clamp(32px,6vw,48px);font-weight:800}
   <div class="bars" id="bars"></div>
   <div id="late"></div>
   <div id="status" class="muted">Carregando…</div>
-  <div class="seed" id="seed" hidden><span>O banco está vazio. Quer trazer as 24 músicas da Júlia Cenni e do Piseudo?</span><button class="btn pri" id="seedB">Importar dados iniciais</button></div>
+  <div class="seed" id="seed" hidden><span>Trazendo as 24 músicas da planilha do John (Júlia Cenni e Piseudo)…</span><button class="btn pri" id="seedB">Importar dados iniciais</button></div>
 </header>
 
 <style>
@@ -375,29 +375,33 @@ onAuthStateChanged(auth,u=>{
   if(!u)return;
   $('#who').textContent='Olá, '+me();
   ready=0;$('#status').textContent='Carregando…';
-  const err=e=>{$('#status').textContent=e&&e.code==='permission-denied'?'Seu e-mail não está liberado nas regras do banco. Fale com o Jeferson.':'Não consegui ler os dados. Confira a internet.'};
-  const done=()=>{if(++ready===3){$('#status').textContent='';$('#seed').hidden=M.length>0}};
-  unsub.push(onSnapshot(collection(fs,'musicas'),s=>{M=s.docs.map(d=>({id:d.id,...d.data()}));if(ready>=3)$('#seed').hidden=M.length>0;render()},err));
-  unsub.push(onSnapshot(collection(fs,'registros'),s=>{L=s.docs.map(d=>({id:d.id,...d.data()}));renderLog()},err));
-  unsub.push(onSnapshot(collection(fs,'pendencias'),s=>{PD=s.docs.map(d=>({id:d.id,...d.data()}));render()},err));
-  // marca carregado quando cada coleção responde pela 1ª vez
-  [ 'musicas','registros','pendencias' ].forEach(c=>{const f=onSnapshot(collection(fs,c),()=>{f();done()},()=>{})});
+  const err=e=>{console.warn(e);$('#status').textContent=e&&e.code==='permission-denied'?'Seu e-mail não está liberado nas regras do banco. Fale com o Jeferson.':'Não consegui ler os dados. Confira a internet.'};
+  const seen={};const first=c=>{if(!seen[c]){seen[c]=1;if(++ready===3)$('#status').textContent=''}};
+  unsub.push(onSnapshot(collection(fs,'musicas'),{includeMetadataChanges:true},s=>{
+    M=s.docs.map(d=>({id:d.id,...d.data()}));
+    if(!s.metadata.fromCache){first('musicas');if(s.empty)seed()}
+    render()},err));
+  unsub.push(onSnapshot(collection(fs,'registros'),s=>{L=s.docs.map(d=>({id:d.id,...d.data()}));first('registros');renderLog()},err));
+  unsub.push(onSnapshot(collection(fs,'pendencias'),s=>{PD=s.docs.map(d=>({id:d.id,...d.data()}));first('pendencias');render()},err));
   if(!$('#msgs').children.length)bubble('a',model?'Oi! Sou o A&R Digital. Posso mudar status, produtor, prazos e pendências, registrar reuniões ou responder como estão os projetos. O que vamos fazer?':'O A&R Digital ainda não está ligado. Ative o Firebase AI Logic no console do Firebase.');
 });
 
 /* ---------- importar dados iniciais ---------- */
-$('#seedB').addEventListener('click',async()=>{
-  const b=$('#seedB');b.disabled=true;b.textContent='Importando…';
+let seeding=false;
+async function seed(){
+  if(seeding)return;seeding=true;$('#seed').hidden=false;$('#seedB').disabled=true;$('#seedB').textContent='Importando…';
   try{
     const d=await (await fetch('dados-iniciais.json',{cache:'no-store'})).json();
     const bt=writeBatch(fs);
     d.musicas.forEach(({id,...r})=>bt.set(doc(fs,'musicas',id),r));
     d.pendencias.forEach(({id,...r})=>bt.set(doc(fs,'pendencias',id),r));
     d.registros.forEach(({id,...r})=>bt.set(doc(fs,'registros',id),r));
-    bt.set(doc(fs,'registros','import-'+uid()),{p:PK[0],tipo:'Nota',txt:'Dados migrados do painel de teste para o A&R App.',m:'',quando:Date.now(),por:me()});
+    bt.set(doc(fs,'registros','import-inicial'),{p:PK[0],tipo:'Nota',txt:'Músicas da planilha do John (Júlia Cenni e Piseudo) importadas para o A&R App.',m:'',quando:Date.now(),por:me()});
     await bt.commit();$('#seed').hidden=true;
-  }catch(e){b.disabled=false;b.textContent='Tentar de novo';$('#status').textContent='Não consegui importar: confira se o arquivo dados-iniciais.json foi enviado junto.'}
-});
+  }catch(e){console.warn(e);$('#seedB').disabled=false;$('#seedB').textContent='Tentar de novo';$('#status').textContent='Não consegui importar as músicas da planilha. Toque em "Tentar de novo".'}
+  seeding=false;
+}
+$('#seedB').addEventListener('click',seed);
 
 /* ---------- lógica ---------- */
 function next(m){
