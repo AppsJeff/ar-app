@@ -1,0 +1,468 @@
+{
+ "projetos": {
+  "jc": "Júlia Cenni",
+  "ps": "Piseudo"
+ },
+ "musicas": [
+  {
+   "id": "jc-01",
+   "p": "jc",
+   "ord": 1,
+   "t": "Eu Tô Nessa",
+   "prod": "Masha 10",
+   "voz": "EVY",
+   "etapas": {
+    "voz": "nd",
+    "prod": "feito",
+    "mix": "nd",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "",
+   "prazo": ""
+  },
+  {
+   "id": "jc-02",
+   "p": "jc",
+   "ord": 2,
+   "t": "Diz o Caminho",
+   "prod": "Stefan / Masha 10",
+   "voz": "EVY",
+   "etapas": {
+    "voz": "nd",
+    "prod": "feito",
+    "mix": "nd",
+    "mas": "nd"
+   },
+   "flag": "Confirmar produtor (Stefan ou Masha 10)",
+   "obs": "Masha 10 foi informado primeiro; Stefan depois.",
+   "prazo": ""
+  },
+  {
+   "id": "jc-03",
+   "p": "jc",
+   "ord": 3,
+   "t": "Fiz Uma Revolução",
+   "prod": "Masha 10",
+   "voz": "Clara Valverde, Zaia",
+   "etapas": {
+    "voz": "refazer",
+    "prod": "feito",
+    "mix": "nd",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "Júlia feat. Piseudo; mudança de tom.",
+   "prazo": ""
+  },
+  {
+   "id": "jc-04",
+   "p": "jc",
+   "ord": 4,
+   "t": "Nossa Primeira Guerra",
+   "prod": "DJ 2F",
+   "voz": "Clara Valverde",
+   "etapas": {
+    "voz": "refazer",
+    "prod": "feito",
+    "mix": "nd",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "Mudança de tom.",
+   "prazo": ""
+  },
+  {
+   "id": "jc-05",
+   "p": "jc",
+   "ord": 5,
+   "t": "Vamos Sair Daqui",
+   "prod": "Caetano",
+   "voz": "EVY",
+   "etapas": {
+    "voz": "nd",
+    "prod": "feito",
+    "mix": "nd",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "",
+   "prazo": ""
+  },
+  {
+   "id": "jc-06",
+   "p": "jc",
+   "ord": 6,
+   "t": "Segura Meu Batom",
+   "prod": "Caetano",
+   "voz": "EVY",
+   "etapas": {
+    "voz": "nd",
+    "prod": "feito",
+    "mix": "nd",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "",
+   "prazo": ""
+  },
+  {
+   "id": "jc-07",
+   "p": "jc",
+   "ord": 7,
+   "t": "Fomos Quase Namorados",
+   "prod": "Tonhão",
+   "voz": "EVY",
+   "etapas": {
+    "voz": "nd",
+    "prod": "feito",
+    "mix": "nd",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "",
+   "prazo": ""
+  },
+  {
+   "id": "jc-08",
+   "p": "jc",
+   "ord": 8,
+   "t": "Eu Sou Sua",
+   "prod": "Tonhão",
+   "voz": "Clara Valverde",
+   "etapas": {
+    "voz": "refazer",
+    "prod": "feito",
+    "mix": "nd",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "Mudança de tom.",
+   "prazo": ""
+  },
+  {
+   "id": "jc-09",
+   "p": "jc",
+   "ord": 9,
+   "t": "Demônio Habitual",
+   "prod": "Stefan",
+   "voz": "EVY",
+   "etapas": {
+    "voz": "nd",
+    "prod": "feito",
+    "mix": "nd",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "",
+   "prazo": ""
+  },
+  {
+   "id": "jc-10",
+   "p": "jc",
+   "ord": 10,
+   "t": "Cansei de Esperar",
+   "prod": "A definir",
+   "voz": "Clara Valverde",
+   "etapas": {
+    "voz": "feito",
+    "prod": "pendente",
+    "mix": "pendente",
+    "mas": "pendente"
+   },
+   "flag": "",
+   "obs": "Já regravada; falta produtor e produção.",
+   "prazo": ""
+  },
+  {
+   "id": "jc-11",
+   "p": "jc",
+   "ord": 11,
+   "t": "Para pra Pensar",
+   "prod": "A definir",
+   "voz": "Clara Valverde",
+   "etapas": {
+    "voz": "feito",
+    "prod": "pendente",
+    "mix": "pendente",
+    "mas": "pendente"
+   },
+   "flag": "",
+   "obs": "Já regravada; falta produtor e produção.",
+   "prazo": ""
+  },
+  {
+   "id": "jc-12",
+   "p": "jc",
+   "ord": 12,
+   "t": "Cartas de Confissão",
+   "prod": "A definir",
+   "voz": "Clara Valverde",
+   "etapas": {
+    "voz": "feito",
+    "prod": "pendente",
+    "mix": "pendente",
+    "mas": "pendente"
+   },
+   "flag": "",
+   "obs": "Já regravada; falta produtor e produção.",
+   "prazo": ""
+  },
+  {
+   "id": "jc-13",
+   "p": "jc",
+   "ord": 13,
+   "t": "Melhor Nem Subir",
+   "prod": "A definir",
+   "voz": "Clara Valverde",
+   "etapas": {
+    "voz": "feito",
+    "prod": "pendente",
+    "mix": "pendente",
+    "mas": "pendente"
+   },
+   "flag": "",
+   "obs": "Já regravada; falta produtor e produção.",
+   "prazo": ""
+  },
+  {
+   "id": "ps-01",
+   "p": "ps",
+   "ord": 1,
+   "t": "Solteiro Regional",
+   "prod": "Não informado",
+   "voz": "Zaia",
+   "etapas": {
+    "voz": "nd",
+    "prod": "feito",
+    "mix": "feito",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "",
+   "prazo": ""
+  },
+  {
+   "id": "ps-02",
+   "p": "ps",
+   "ord": 2,
+   "t": "Vem Ligeiro",
+   "prod": "Não informado",
+   "voz": "Zaia",
+   "etapas": {
+    "voz": "nd",
+    "prod": "feito",
+    "mix": "feito",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "",
+   "prazo": ""
+  },
+  {
+   "id": "ps-03",
+   "p": "ps",
+   "ord": 3,
+   "t": "Que Nem Tome",
+   "prod": "Não informado",
+   "voz": "Zaia",
+   "etapas": {
+    "voz": "nd",
+    "prod": "feito",
+    "mix": "feito",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "",
+   "prazo": ""
+  },
+  {
+   "id": "ps-04",
+   "p": "ps",
+   "ord": 4,
+   "t": "28 de Dezembro",
+   "prod": "Não informado",
+   "voz": "Zaia",
+   "etapas": {
+    "voz": "nd",
+    "prod": "feito",
+    "mix": "feito",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "",
+   "prazo": ""
+  },
+  {
+   "id": "ps-05",
+   "p": "ps",
+   "ord": 5,
+   "t": "Constelação de Ares",
+   "prod": "Não informado",
+   "voz": "Zaia",
+   "etapas": {
+    "voz": "nd",
+    "prod": "feito",
+    "mix": "feito",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "",
+   "prazo": ""
+  },
+  {
+   "id": "ps-06",
+   "p": "ps",
+   "ord": 6,
+   "t": "Duro Admitir",
+   "prod": "Não informado",
+   "voz": "Zaia",
+   "etapas": {
+    "voz": "feito",
+    "prod": "feito",
+    "mix": "refazer",
+    "mas": "pendente"
+   },
+   "flag": "",
+   "obs": "Regravada; precisa de remixagem.",
+   "prazo": ""
+  },
+  {
+   "id": "ps-07",
+   "p": "ps",
+   "ord": 7,
+   "t": "Mulher Tu Mente",
+   "prod": "Não informado",
+   "voz": "Zaia",
+   "etapas": {
+    "voz": "nd",
+    "prod": "feito",
+    "mix": "feito",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "",
+   "prazo": ""
+  },
+  {
+   "id": "ps-08",
+   "p": "ps",
+   "ord": 8,
+   "t": "Nossa Primeira Vez",
+   "prod": "Não informado",
+   "voz": "Zaia",
+   "etapas": {
+    "voz": "feito",
+    "prod": "feito",
+    "mix": "refazer",
+    "mas": "pendente"
+   },
+   "flag": "",
+   "obs": "Regravada; precisa de remixagem.",
+   "prazo": ""
+  },
+  {
+   "id": "ps-09",
+   "p": "ps",
+   "ord": 9,
+   "t": "Partículas de Amor",
+   "prod": "Não informado",
+   "voz": "Zaia",
+   "etapas": {
+    "voz": "nd",
+    "prod": "feito",
+    "mix": "feito",
+    "mas": "nd"
+   },
+   "flag": "",
+   "obs": "",
+   "prazo": ""
+  },
+  {
+   "id": "ps-10",
+   "p": "ps",
+   "ord": 10,
+   "t": "Pecado Sem Perdão",
+   "prod": "Não informado",
+   "voz": "Zaia",
+   "etapas": {
+    "voz": "feito",
+    "prod": "feito",
+    "mix": "refazer",
+    "mas": "pendente"
+   },
+   "flag": "",
+   "obs": "Regravada; precisa de remixagem.",
+   "prazo": ""
+  },
+  {
+   "id": "ps-11",
+   "p": "ps",
+   "ord": 11,
+   "t": "Fiz Uma Revolução",
+   "prod": "Masha 10",
+   "voz": "Zaia e Clara Valverde",
+   "etapas": {
+    "voz": "feito",
+    "prod": "feito",
+    "mix": "refazer",
+    "mas": "pendente"
+   },
+   "flag": "",
+   "obs": "Feat. Piseudo com Júlia. Regravada; precisa de remixagem.",
+   "prazo": ""
+  }
+ ],
+ "pendencias": [
+  {
+   "id": "jc-p1",
+   "p": "jc",
+   "ok": false,
+   "txt": "Confirmar quem produziu “Diz o Caminho”: Stefan (informado depois) ou Masha 10 (informado primeiro)."
+  },
+  {
+   "id": "jc-p2",
+   "p": "jc",
+   "ok": false,
+   "txt": "“Fiz Uma Revolução”, “Nossa Primeira Guerra” e “Eu Sou Sua” estão como regravação necessária (mudança de tom), não como regravadas. Confirmar."
+  },
+  {
+   "id": "jc-p3",
+   "p": "jc",
+   "ok": false,
+   "txt": "A planilha não traz mixagem nem master da Júlia Cenni. Levantar o status com os produtores."
+  },
+  {
+   "id": "ps-p1",
+   "p": "ps",
+   "ok": false,
+   "txt": "Confirmar a grafia de “Que Nem Tome” e “Constelação de Ares”."
+  },
+  {
+   "id": "ps-p2",
+   "p": "ps",
+   "ok": false,
+   "txt": "A planilha não traz produtor por faixa nem master do Piseudo. Levantar."
+  }
+ ],
+ "registros": [
+  {
+   "id": "inicio-jc",
+   "p": "jc",
+   "tipo": "Nota",
+   "txt": "Projeto criado a partir da planilha do John (15/12).",
+   "m": "",
+   "quando": 1797430300000,
+   "por": ""
+  },
+  {
+   "id": "inicio-ps",
+   "p": "ps",
+   "tipo": "Nota",
+   "txt": "Projeto criado a partir da planilha do John (15/12). Título corrigido: “Mulher Tomente” → “Mulher Tu Mente”.",
+   "m": "",
+   "quando": 1797430300000,
+   "por": ""
+  }
+ ]
+}

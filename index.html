@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A&amp;R App</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="A&amp;R App">
+<meta name="theme-color" content="#0c0c0d">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0c0d;--s1:#161618;--s2:#202023;--ln:#2e2e33;--ink:#f2f2f0;--mut:#9a9aa2;--acc:#ff5a3c;--run:#5b8cff;--ok:#f2f2f0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;line-height:1.05}
+h2{font-size:22px;font-weight:800}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.muted{color:var(--mut)}
+section{padding:28px 0;border-top:1px solid var(--ln)}
+input,select,textarea{background:var(--s2);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+.btn{border:1px solid var(--ln);background:var(--s2);border-radius:10px;padding:10px 16px;min-height:44px;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#140503}
+.chip{border:1px solid var(--ln);background:var(--s2);border-radius:999px;padding:6px 12px;font-size:14px;min-height:36px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{min-height:100vh;display:grid;place-items:center;padding:24px}
+.lbox{width:min(400px,100%);display:grid;gap:12px}
+.lbox h1{font-size:48px;font-weight:800}
+.lbox h1 i{display:block;width:96px;height:6px;background:var(--acc);margin-top:12px}
+.lbox p{margin:0}
+.err{color:var(--acc);font-size:14px;min-height:1.5em}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:44px;font-size:14px}
+</style>
+<div id="login" hidden>
+  <form class="lbox" id="loginF">
+    <h1>A&amp;R App<i></i></h1>
+    <p class="muted">Entre com o e-mail e a senha cadastrados.</p>
+    <input id="lgE" type="email" autocomplete="username" placeholder="E-mail" required>
+    <input id="lgS" type="password" autocomplete="current-password" placeholder="Senha" required>
+    <button class="btn pri" type="submit">Entrar</button>
+    <div class="err" id="lgErr"></div>
+    <button class="link" type="button" id="lgRes">Esqueci a senha</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+
+<style>
+header{padding:20px 0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;margin-bottom:14px}
+.bar button{background:none;border:0;color:var(--mut);min-height:44px;text-decoration:underline}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(32px,6vw,48px);font-weight:800}
+.seg{display:flex;flex-wrap:wrap;background:var(--s1);border:1px solid var(--ln);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:none;padding:10px 14px;border-radius:9px;min-height:44px;font-weight:600;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--ln);border:1px solid var(--ln);border-radius:14px;overflow:hidden;margin-top:20px}
+.kpi{background:var(--s1);padding:14px 16px}
+.kpi b{display:block;font:800 34px/1 Archivo,sans-serif}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.hot b{color:var(--acc)}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bars{display:grid;gap:10px;margin-top:18px}
+.barr{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.track{height:12px;background:var(--s2);border-radius:6px;overflow:hidden;display:flex}
+.track i{display:block;height:100%}
+.barr em{font-style:normal;text-align:right;color:var(--mut)}
+#late{color:var(--acc);font-size:14px;margin-top:14px}
+#status{font-size:14px;margin-top:6px}
+.seed{margin-top:14px;background:var(--s1);border:1px solid var(--acc);border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+</style>
+<header class="wrap">
+  <div class="bar"><span class="muted" id="who"></span><span><button id="nameB">Meu nome</button> <button id="outB">Sair</button></span></div>
+  <div class="top">
+    <h1>A&amp;R App</h1>
+    <div class="seg" role="group" aria-label="Projeto" id="seg"></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="bars" id="bars"></div>
+  <div id="late"></div>
+  <div id="status" class="muted">Carregando…</div>
+  <div class="seed" id="seed" hidden><span>O banco está vazio. Quer trazer as 24 músicas da Júlia Cenni e do Piseudo?</span><button class="btn pri" id="seedB">Importar dados iniciais</button></div>
+</header>
+
+<style>
+.ai{background:var(--s1);border:1px solid var(--ln);border-radius:16px;overflow:hidden;margin-top:14px}
+.msgs{max-height:420px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;font-size:15px;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--s2);border-bottom-left-radius:4px}
+.msg ul{margin:8px 0 0;padding-left:18px;white-space:normal}
+.msg li{margin:3px 0}
+.msg .ch{font-size:12px;font-weight:600;color:var(--acc);margin-top:8px;display:block}
+.msg button{margin-top:8px;border:1px solid var(--ln);background:var(--s1);border-radius:9px;min-height:40px;padding:6px 12px;font-size:14px}
+.sug{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 12px}
+form.ask{display:flex;gap:8px;padding:12px;border-top:1px solid var(--ln);background:var(--bg)}
+form.ask textarea{min-height:48px;height:48px;resize:none}
+.mic{flex:none;width:48px;padding:0;display:grid;place-items:center}
+.mic[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#140503}
+.hint{font-size:13px;padding:0 16px 10px}
+</style>
+<section class="wrap">
+  <h2>A&amp;R Digital</h2>
+  <p class="muted" style="font-size:14px;margin:6px 0 0">Peça mudanças (“muda o produtor de Mulher Tu Mente para Stefan”), conte como foi uma reunião ou pergunte (“o que está travado na Júlia?”). Ele muda o app e anota no diário.</p>
+  <div class="ai">
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="sug" id="sug">
+      <button class="chip" data-q="O que está travado e quem precisa agir?">O que está travado?</button>
+      <button class="chip" data-q="Me dá um resumo do projeto em foco.">Resumo do projeto</button>
+      <button class="chip" data-q="Quais músicas estão mais perto de ficarem prontas?">Mais perto de ficar pronto</button>
+    </div>
+    <div class="hint muted" id="hint">Para falar em vez de digitar, use o microfone do teclado.</div>
+    <form class="ask" id="askF">
+      <textarea id="askT" placeholder="Escreva para o A&amp;R Digital…" aria-label="Mensagem para o A&amp;R Digital"></textarea>
+      <button class="btn mic" id="mic" type="button" hidden aria-label="Falar" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button class="btn pri" id="askGo" type="submit">Enviar</button>
+    </form>
+  </div>
+</section>
+
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.grp{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;margin-top:12px}
+.grp h3{font-size:17px;display:flex;justify-content:space-between;gap:8px}
+.grp h3 span{color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pend{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--ln)}
+.pend input{width:22px;height:22px;min-height:22px;margin-top:2px;accent-color:var(--acc);flex:none}
+.pend.ok p{text-decoration:line-through;color:var(--mut)}
+.pend p{margin:0;font-size:15px}
+.tag{font-size:12px;color:var(--mut);display:block}
+</style>
+<section class="wrap">
+  <div class="cols">
+    <div><h2>Próximos passos</h2><div id="steps"></div></div>
+    <div><h2>Pendências de confirmação</h2><div id="pends"></div></div>
+  </div>
+</section>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin:12px 0 4px}
+.legend span{display:inline-flex;gap:6px;align-items:center}
+.list{display:grid;gap:10px;margin-top:12px}
+.card{background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+.card.late{border-color:var(--acc)}
+.ttl{background:none;border:0;padding:0;text-align:left;font:700 18px/1.2 Archivo,sans-serif}
+.meta{font-size:14px;color:var(--mut);margin-top:3px}
+.nx{grid-column:1/-1;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline}
+.nx b{color:var(--acc);font-weight:600}
+.nx.done b{color:var(--ok)}
+.stg{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.stg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.pill{min-width:0;padding:4px 6px}}
+.pill{border-radius:9px;min-height:44px;padding:4px 10px;font-size:12px;line-height:1.2;text-align:left;border:1px solid var(--ln);background:var(--s2);min-width:76px}
+.pill small{display:block;color:var(--mut);font-size:11px}
+.pill[data-s=feito]{background:var(--ok);color:var(--bg);border-color:var(--ok)}
+.pill[data-s=feito] small{color:#555}
+.pill[data-s=andamento]{border-color:var(--run);color:#c9d7ff}
+.pill[data-s=refazer]{border-color:var(--acc);color:var(--acc)}
+.pill[data-s=nd]{border-style:dashed;color:var(--mut)}
+.dot{width:12px;height:12px;border-radius:4px;display:inline-block;border:1px solid var(--ln);background:var(--s2)}
+</style>
+<section class="wrap">
+  <div class="head"><h2>Músicas</h2><button class="btn pri" id="addM">+ Nova música</button></div>
+  <div class="legend">
+    <span>Toque numa etapa para mudar o status:</span>
+    <span><i class="dot"></i>Pendente</span>
+    <span><i class="dot" style="border-color:var(--run)"></i>Em andamento</span>
+    <span><i class="dot" style="background:var(--ok)"></i>Concluída</span>
+    <span><i class="dot" style="border-color:var(--acc)"></i>Refazer</span>
+    <span><i class="dot" style="border-style:dashed"></i>Não informado</span>
+  </div>
+  <div class="list" id="list"></div>
+</section>
+
+<style>
+.log{display:grid;margin-top:12px}
+.ent{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--ln);font-size:15px}
+.ent time{font-size:13px;color:var(--mut)}
+.ent .k{font-size:12px;font-weight:600;color:var(--acc);display:block}
+form.new{display:grid;grid-template-columns:10em minmax(0,1fr);gap:8px;margin-top:14px}
+form.new textarea,form.new .row{grid-column:1/-1}
+@media(max-width:600px){form.new{grid-template-columns:minmax(0,1fr)}.ent{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<section class="wrap">
+  <h2>Diário do projeto</h2>
+  <p class="muted" style="margin:6px 0 0;font-size:14px">Reuniões, decisões, entregas e problemas. Mudanças de status entram aqui sozinhas.</p>
+  <form class="new" id="logF">
+    <select id="lTipo" aria-label="Tipo"><option>Reunião</option><option>Decisão</option><option>Entrega</option><option>Problema</option><option>Nota</option></select>
+    <select id="lMus" aria-label="Música"></select>
+    <textarea id="lTxt" placeholder="O que aconteceu? Ex.: reunião com o Caetano, mix de Vamos Sair Daqui sai sexta." aria-label="Texto"></textarea>
+    <div class="row"><button class="btn pri" type="submit">Registrar</button></div>
+  </form>
+  <div class="log" id="log"></div>
+</section>
+
+<style>
+dialog{background:var(--s1);color:var(--ink);border:1px solid var(--ln);border-radius:16px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px)}
+dialog::backdrop{background:#000a}
+.dl{padding:18px;display:grid;gap:12px}
+.dl label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:4px}
+.del{color:var(--acc);background:none;border:0;min-height:44px}
+footer{padding:24px 0 40px;font-size:13px}
+</style>
+<dialog id="dlg">
+  <form class="dl" id="mF" method="dialog">
+    <h2 id="dT">Música</h2>
+    <label>Título<input id="fT" required></label>
+    <div class="g2">
+      <label>Projeto<select id="fP"></select></label>
+      <label>Prazo<input id="fD" type="date"></label>
+    </div>
+    <div class="g2">
+      <label>Produtor<select id="fPr"></select><input id="fPrO" placeholder="Nome do produtor" hidden></label>
+      <label>Voz / intérprete<input id="fV"></label>
+    </div>
+    <div class="g2" id="fS"></div>
+    <label>Pendência a confirmar (aparece como próximo passo)<input id="fF" placeholder="Ex.: confirmar produtor"></label>
+    <label>Observações<textarea id="fO"></textarea></label>
+    <div class="acts">
+      <button type="button" class="del" id="fDel">Excluir música</button>
+      <span style="display:flex;gap:8px"><button type="button" class="btn" id="fX">Cancelar</button><button class="btn pri" value="ok">Salvar</button></span>
+    </div>
+  </form>
+</dialog>
+<dialog id="nDlg">
+  <form class="dl" id="nF" method="dialog">
+    <h2>Meu nome</h2>
+    <label>Como você aparece no diário<input id="nN" required></label>
+    <div class="acts"><span></span><span style="display:flex;gap:8px"><button type="button" class="btn" id="nX">Cancelar</button><button class="btn pri">Salvar</button></span></div>
+  </form>
+</dialog>
+
+<footer class="wrap muted">A&amp;R App · dados no Firebase da empresa · A&amp;R Digital com Gemini</footer>
+</div>
+
+<script src="config.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-ai.js";
+
+const C=window.CONFIG;
+const fb=initializeApp(C.firebase),auth=getAuth(fb),fs=getFirestore(fb);
+let model=null;try{model=getGenerativeModel(getAI(fb,{backend:new GoogleAIBackend()}),{model:C.modelo,generationConfig:{responseMimeType:'application/json'}})}catch(e){console.warn('Gemini indisponível',e)}
+
+const ST=['pendente','andamento','feito','refazer','nd'];
+const SL={pendente:'Pendente',andamento:'Em andamento',feito:'Concluída',refazer:'Refazer',nd:'Não informado'};
+const EK=['voz','prod','mix','mas'];
+const EL={voz:'Voz',prod:'Produção',mix:'Mixagem',mas:'Master'};
+const DO={voz:'Gravar voz',prod:'Produzir',mix:'Mixar',mas:'Masterizar'};
+const RE={voz:'Regravar voz',prod:'Refazer produção',mix:'Remixar',mas:'Refazer master'};
+const PN=C.projetos,PK=Object.keys(PN),PRODS=C.produtores;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let P=PK[0],M=[],L=[],PD=[],editing=null,unsub=[],ready=0;
+try{const s=localStorage.getItem('arP');if(s&&(PN[s]||s==='all'))P=s}catch(e){}
+
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtD=s=>{if(!s)return'';const[a,b,c]=s.split('-');return c+'/'+b};
+const inP=x=>P==='all'||x.p===P;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const me=()=>auth.currentUser?(auth.currentUser.displayName||auth.currentUser.email.split('@')[0]):'';
+
+/* ---------- login ---------- */
+$('#loginF').addEventListener('submit',async ev=>{
+  ev.preventDefault();$('#lgErr').textContent='';
+  try{await signInWithEmailAndPassword(auth,$('#lgE').value.trim(),$('#lgS').value)}
+  catch(e){$('#lgErr').textContent='E-mail ou senha incorretos.'}
+});
+$('#lgRes').addEventListener('click',async()=>{
+  const e=$('#lgE').value.trim();if(!e){$('#lgErr').textContent='Digite seu e-mail acima primeiro.';return}
+  try{await sendPasswordResetEmail(auth,e);$('#lgErr').textContent='Enviamos um link para redefinir a senha.'}catch(x){$('#lgErr').textContent='Não consegui enviar. Confira o e-mail.'}
+});
+$('#outB').addEventListener('click',()=>signOut(auth));
+$('#nameB').addEventListener('click',()=>{$('#nN').value=me();$('#nDlg').showModal()});
+$('#nX').addEventListener('click',()=>$('#nDlg').close());
+$('#nF').addEventListener('submit',async ev=>{ev.preventDefault();const n=$('#nN').value.trim();if(!n)return;try{await updateProfile(auth.currentUser,{displayName:n});$('#who').textContent='Olá, '+n}catch(e){}$('#nDlg').close()});
+
+onAuthStateChanged(auth,u=>{
+  unsub.forEach(f=>f());unsub=[];
+  $('#login').hidden=!!u;$('#app').hidden=!u;
+  if(!u)return;
+  $('#who').textContent='Olá, '+me();
+  ready=0;$('#status').textContent='Carregando…';
+  const err=e=>{$('#status').textContent=e&&e.code==='permission-denied'?'Seu e-mail não está liberado nas regras do banco. Fale com o Jeferson.':'Não consegui ler os dados. Confira a internet.'};
+  const done=()=>{if(++ready===3){$('#status').textContent='';$('#seed').hidden=M.length>0}};
+  unsub.push(onSnapshot(collection(fs,'musicas'),s=>{M=s.docs.map(d=>({id:d.id,...d.data()}));if(ready>=3)$('#seed').hidden=M.length>0;render()},err));
+  unsub.push(onSnapshot(collection(fs,'registros'),s=>{L=s.docs.map(d=>({id:d.id,...d.data()}));renderLog()},err));
+  unsub.push(onSnapshot(collection(fs,'pendencias'),s=>{PD=s.docs.map(d=>({id:d.id,...d.data()}));render()},err));
+  // marca carregado quando cada coleção responde pela 1ª vez
+  [ 'musicas','registros','pendencias' ].forEach(c=>{const f=onSnapshot(collection(fs,c),()=>{f();done()},()=>{})});
+  if(!$('#msgs').children.length)bubble('a',model?'Oi! Sou o A&R Digital. Posso mudar status, produtor, prazos e pendências, registrar reuniões ou responder como estão os projetos. O que vamos fazer?':'O A&R Digital ainda não está ligado. Ative o Firebase AI Logic no console do Firebase.');
+});
+
+/* ---------- importar dados iniciais ---------- */
+$('#seedB').addEventListener('click',async()=>{
+  const b=$('#seedB');b.disabled=true;b.textContent='Importando…';
+  try{
+    const d=await (await fetch('dados-iniciais.json',{cache:'no-store'})).json();
+    const bt=writeBatch(fs);
+    d.musicas.forEach(({id,...r})=>bt.set(doc(fs,'musicas',id),r));
+    d.pendencias.forEach(({id,...r})=>bt.set(doc(fs,'pendencias',id),r));
+    d.registros.forEach(({id,...r})=>bt.set(doc(fs,'registros',id),r));
+    bt.set(doc(fs,'registros','import-'+uid()),{p:PK[0],tipo:'Nota',txt:'Dados migrados do painel de teste para o A&R App.',m:'',quando:Date.now(),por:me()});
+    await bt.commit();$('#seed').hidden=true;
+  }catch(e){b.disabled=false;b.textContent='Tentar de novo';$('#status').textContent='Não consegui importar: confira se o arquivo dados-iniciais.json foi enviado junto.'}
+});
+
+/* ---------- lógica ---------- */
+function next(m){
+  const e=m.etapas||{},pr=(m.prod||'').trim();
+  if(!pr||/a definir/i.test(pr))return{k:'Definir produtor'};
+  if(m.flag)return{k:m.flag};
+  for(const k of EK)if(e[k]==='refazer')return{k:RE[k]};
+  for(const k of EK)if(e[k]==='andamento')return{k:'Acompanhar '+EL[k].toLowerCase()};
+  for(const k of EK)if(e[k]==='pendente'||!e[k])return{k:DO[k]};
+  const nd=EK.filter(k=>e[k]==='nd');
+  if(nd.length)return{k:'Confirmar status',d:nd.map(k=>EL[k].toLowerCase()).join(', ')};
+  return{k:'Pronta para o kit do marketing',done:1};
+}
+
+function render(){
+  $('#seg').innerHTML=PK.map(k=>`<button data-p="${k}" aria-pressed="${P===k}">${esc(PN[k])}</button>`).join('')+`<button data-p="all" aria-pressed="${P==='all'}">Todos</button>`;
+  const ms=M.filter(inP).sort((a,b)=>(a.p+String(a.ord).padStart(3,'0')).localeCompare(b.p+String(b.ord).padStart(3,'0')));
+  const n=ms.length,cnt=k=>ms.filter(m=>(m.etapas||{})[k]==='feito').length;
+  const act=ms.filter(m=>{const x=next(m);return!x.done&&x.k!=='Confirmar status'}).length;
+  const late=ms.filter(m=>m.prazo&&m.prazo<today()&&!next(m).done).length;
+  $('#kpis').innerHTML=[[n,'músicas'],[cnt('prod')+'/'+n,'produção concluída'],[cnt('mix')+'/'+n,'mixagem concluída'],[act,'ações em aberto',1]].map(([v,l,h])=>`<div class="kpi${h&&v?' hot':''}"><b>${v}</b><span>${l}</span></div>`).join('');
+  $('#bars').innerHTML=EK.map(k=>{const f=cnt(k),r=ms.filter(m=>(m.etapas||{})[k]==='refazer').length,a=ms.filter(m=>(m.etapas||{})[k]==='andamento').length,d=n?100/n:0;
+    return`<div class="barr"><span>${EL[k]}</span><div class="track" aria-label="${EL[k]}: ${f} de ${n} concluídas"><i style="width:${f*d}%;background:var(--ok)"></i><i style="width:${a*d}%;background:var(--run)"></i><i style="width:${r*d}%;background:var(--acc)"></i></div><em>${n?Math.round(f*100/n):0}%</em></div>`}).join('');
+  $('#late').textContent=late?late+' música(s) com prazo vencido.':'';
+  const g={};ms.forEach(m=>{const x=next(m);if(x.done)return;(g[x.k]=g[x.k]||[]).push(m)});
+  const order=Object.keys(g).sort((a,b)=>(a==='Confirmar status')-(b==='Confirmar status')||g[b].length-g[a].length);
+  $('#steps').innerHTML=order.length?order.map(k=>`<div class="grp"><h3>${esc(k)}<span>${g[k].length}</span></h3><div class="chips">${g[k].map(m=>`<button class="chip" data-open="${esc(m.id)}">${esc(m.t)}${P==='all'?' · '+esc(PN[m.p]):''}</button>`).join('')}</div></div>`).join(''):'<p class="muted">Nada pendente.</p>';
+  const pd=PD.filter(inP);
+  $('#pends').innerHTML=pd.length?pd.map(x=>`<label class="pend${x.ok?' ok':''}"><input type="checkbox" data-pd="${esc(x.id)}"${x.ok?' checked':''}><p>${esc(x.txt)}<span class="tag">${esc(PN[x.p]||'')}</span></p></label>`).join(''):'<p class="muted">Nenhuma pendência.</p>';
+  $('#list').innerHTML=ms.length?ms.map(m=>{const x=next(m),e=m.etapas||{},lt=m.prazo&&m.prazo<today()&&!x.done;
+    return`<article class="card${lt?' late':''}"><div><button class="ttl" data-open="${esc(m.id)}">${esc(m.t)}</button>
+      <div class="meta">${esc(m.prod||'Produtor a definir')} · ${esc(m.voz||'—')}${P==='all'?' · '+esc(PN[m.p]):''}${m.prazo?' · prazo '+fmtD(m.prazo):''}</div></div>
+      <div class="stg">${EK.map(k=>`<button class="pill" data-m="${esc(m.id)}" data-k="${k}" data-s="${esc(e[k]||'pendente')}"><small>${EL[k]}</small>${SL[e[k]||'pendente']}</button>`).join('')}</div>
+      <div class="nx${x.done?' done':''}"><span class="muted">Próximo passo:</span><b>${esc(x.k)}${x.d?' ('+esc(x.d)+')':''}</b>${m.obs?`<span class="muted">· ${esc(m.obs)}</span>`:''}</div></article>`}).join(''):'<p class="muted">Nenhuma música ainda.</p>';
+  const sel=$('#lMus'),cur=sel.value;
+  if(document.activeElement!==sel){sel.innerHTML=`<option value="">Projeto todo</option>`+ms.map(m=>`<option value="${esc(m.id)}">${esc(m.t)}</option>`).join('');sel.value=cur}
+  renderLog();
+}
+function renderLog(){
+  const ls=L.filter(inP).sort((a,b)=>b.quando-a.quando).slice(0,80);
+  const mt=id=>{const m=M.find(z=>z.id===id);return m?m.t:''};
+  $('#log').innerHTML=ls.length?ls.map(x=>{const d=new Date(x.quando);
+    return`<div class="ent"><time>${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})} ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</time><div><span class="k">${esc(x.tipo)}${x.m?' · '+esc(mt(x.m)):''}${P==='all'?' · '+esc(PN[x.p]||''):''}${x.por?' · '+esc(x.por):''}</span>${esc(x.txt)}</div></div>`}).join(''):'<p class="muted">Nada registrado ainda.</p>';
+}
+
+async function addLog(p,tipo,txt,m){try{await setDoc(doc(fs,'registros',uid()),{p,tipo,txt,m:m||'',quando:Date.now(),por:me()})}catch(e){$('#status').textContent='Não consegui salvar o registro.'}}
+async function saveM(m){const{id,...d}=m;try{await setDoc(doc(fs,'musicas',id),d);return true}catch(e){$('#status').textContent='Não consegui salvar. Confira a internet.';return false}}
+
+document.addEventListener('click',async ev=>{
+  const sb=ev.target.closest('#seg button');
+  if(sb){P=sb.dataset.p;try{localStorage.setItem('arP',P)}catch(e){}render();return}
+  const pl=ev.target.closest('.pill');
+  if(pl){const m=M.find(z=>z.id===pl.dataset.m);if(!m)return;const k=pl.dataset.k,o=(m.etapas||{})[k]||'pendente',n=ST[(ST.indexOf(o)+1)%ST.length];
+    const nm={...m,etapas:{...(m.etapas||{}),[k]:n}};const i=M.indexOf(m);M[i]=nm;render();
+    if(await saveM(nm))addLog(m.p,'Status',`${m.t}: ${EL[k]} ${SL[o]} → ${SL[n]}`,m.id);else{M[i]=m;render()}return}
+  const op=ev.target.closest('[data-open]');if(op){openM(op.dataset.open);return}
+});
+document.addEventListener('change',async ev=>{
+  const c=ev.target.closest('[data-pd]');if(!c)return;const x=PD.find(z=>z.id===c.dataset.pd);if(!x)return;
+  try{await setDoc(doc(fs,'pendencias',x.id),{p:x.p,txt:x.txt,ok:c.checked});if(c.checked)addLog(x.p,'Decisão','Pendência resolvida: '+x.txt)}catch(e){c.checked=!c.checked}
+});
+
+/* ---------- editar música ---------- */
+function openM(id){
+  const m=id?M.find(z=>z.id===id):null;editing=m?m.id:null;
+  $('#dT').textContent=m?'Editar música':'Nova música';
+  $('#fP').innerHTML=PK.map(k=>`<option value="${k}">${esc(PN[k])}</option>`).join('');
+  $('#fT').value=m?m.t:'';$('#fP').value=m?m.p:(P==='all'?PK[0]:P);$('#fD').value=m?.prazo||'';
+  const cur=m?.prod||'A definir',opts=['A definir',...PRODS];if(!opts.includes(cur))opts.push(cur);
+  $('#fPr').innerHTML=opts.map(o=>`<option${o===cur?' selected':''}>${esc(o)}</option>`).join('')+'<option value="__o">Outro…</option>';$('#fPrO').hidden=true;$('#fPrO').value='';
+  $('#fV').value=m?.voz||'';$('#fF').value=m?.flag||'';$('#fO').value=m?.obs||'';
+  $('#fS').innerHTML=EK.map(k=>`<label>${EL[k]}<select id="fs-${k}">${ST.map(s=>`<option value="${s}"${((m?.etapas||{})[k]||'pendente')===s?' selected':''}>${SL[s]}</option>`).join('')}</select></label>`).join('');
+  $('#fDel').hidden=!m;$('#fDel').dataset.sure='';$('#fDel').textContent='Excluir música';$('#dlg').showModal();
+}
+$('#addM').addEventListener('click',()=>openM(null));
+$('#fPr').addEventListener('change',()=>{const o=$('#fPr').value==='__o';$('#fPrO').hidden=!o;if(o)$('#fPrO').focus()});
+$('#fX').addEventListener('click',()=>$('#dlg').close());
+$('#mF').addEventListener('submit',async ev=>{
+  ev.preventDefault();const old=editing?M.find(z=>z.id===editing):null;
+  const p=$('#fP').value,maxo=Math.max(0,...M.filter(z=>z.p===p).map(z=>z.ord||0));
+  const m={id:old?old.id:p+'-'+uid(),p,ord:old&&old.p===p?old.ord:maxo+1,t:$('#fT').value.trim(),prazo:$('#fD').value,prod:($('#fPr').value==='__o'?$('#fPrO').value:$('#fPr').value).trim(),voz:$('#fV').value.trim(),flag:$('#fF').value.trim(),obs:$('#fO').value.trim(),etapas:Object.fromEntries(EK.map(k=>[k,$('#fs-'+k).value]))};
+  if(!m.t)return;
+  if(await saveM(m)){
+    const ch=old?EK.filter(k=>(old.etapas||{})[k]!==m.etapas[k]).map(k=>`${EL[k]} ${SL[(old.etapas||{})[k]||'pendente']} → ${SL[m.etapas[k]]}`):[];
+    if(old&&old.prod!==m.prod)ch.push('Produtor: '+(m.prod||'—'));
+    addLog(p,old?'Status':'Nota',old?(ch.length?`${m.t}: ${ch.join('; ')}`:`${m.t}: dados atualizados`):`Música adicionada: ${m.t}`,m.id);
+    $('#dlg').close()}
+});
+$('#fDel').addEventListener('click',async()=>{
+  const m=M.find(z=>z.id===editing);if(!m)return;const b=$('#fDel');
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Toque de novo para excluir';return}
+  try{await deleteDoc(doc(fs,'musicas',m.id));addLog(m.p,'Nota','Música excluída: '+m.t);$('#dlg').close()}catch(e){}
+});
+$('#logF').addEventListener('submit',async ev=>{
+  ev.preventDefault();const t=$('#lTxt').value.trim();if(!t)return;
+  const mid=$('#lMus').value,m=M.find(z=>z.id===mid),p=m?m.p:(P==='all'?PK[0]:P);
+  await addLog(p,$('#lTipo').value,t,mid);$('#lTxt').value='';
+});
+
+/* ---------- A&R Digital (Gemini) ---------- */
+const FL={t:'Título',prod:'Produtor',voz:'Voz / intérprete',prazo:'Prazo',obs:'Observações',flag:'Pendência'};
+const H=[];let busy=false;
+const curV=(m,c)=>c.startsWith('etapas.')?((m.etapas||{})[c.slice(7)]||'pendente'):(m[c]||'');
+const lbl=c=>c.startsWith('etapas.')?EL[c.slice(7)]:FL[c];
+const fmtV=(c,v)=>c.startsWith('etapas.')?(SL[v]||v):c==='prazo'?(v?fmtD(v):'sem prazo'):(v||'—');
+const desc=x=>`${x.m.t} · ${lbl(x.c)}: ${fmtV(x.c,curV(x.m,x.c))} → ${fmtV(x.c,x.v)}`;
+function clean(r){
+  const ch=[];
+  for(const x of (Array.isArray(r?.mudancas)?r.mudancas:[])){
+    const m=M.find(z=>z.id===x.id);if(!m)continue;
+    const c=String(x.campo||''),v=x.valor==null?'':String(x.valor).trim();
+    if(c.startsWith('etapas.')){if(!EK.includes(c.slice(7))||!ST.includes(v))continue}else if(!FL[c])continue;
+    if(c==='prazo'&&v&&!/^\d{4}-\d{2}-\d{2}$/.test(v))continue;
+    if(c==='t'&&!v)continue;if(curV(m,c)===v)continue;
+    ch.push({m,c,v});
+  }
+  const pds=(Array.isArray(r?.pendencias)?r.pendencias:[]).map(id=>PD.find(z=>z.id===id)).filter(z=>z&&!z.ok);
+  const nov=(Array.isArray(r?.novas)?r.novas:[]).filter(n=>n&&String(n.titulo||'').trim()&&PN[n.projeto]);
+  const d=r?.diario&&String(r.diario.texto||'').trim()?{tipo:['Reunião','Decisão','Entrega','Problema','Nota'].includes(r.diario.tipo)?r.diario.tipo:'Nota',texto:String(r.diario.texto).trim()}:null;
+  return{ch,pds,nov,d};
+}
+function bubble(role,text,extra){
+  const el=document.createElement('div');el.className='msg '+role;
+  const t=document.createElement('div');t.textContent=text;el.appendChild(t);
+  if(extra)extra(el);$('#msgs').appendChild(el);$('#msgs').scrollTop=$('#msgs').scrollHeight;return el;
+}
+async function ask(q){
+  if(!model)throw new Error('sem modelo');
+  const songs=M.map(m=>({id:m.id,projeto:m.p,titulo:m.t,produtor:m.prod||'',voz:m.voz||'',etapas:m.etapas||{},prazo:m.prazo||'',pendencia:m.flag||'',obs:m.obs||'',proximo_passo:next(m).k}));
+  const pds=PD.map(z=>({id:z.id,projeto:z.p,texto:z.txt,resolvida:!!z.ok}));
+  const log=L.slice().sort((a,b)=>b.quando-a.quando).slice(0,25).map(x=>({quando:new Date(x.quando).toLocaleDateString('pt-BR'),projeto:x.p,tipo:x.tipo,texto:x.txt,por:x.por||''}));
+  const hist=H.slice(-8).map(x=>(x.r==='u'?'Usuário: ':'A&R Digital: ')+x.t).join('\n');
+  const prompt=`Você é o "A&R Digital", assistente do A&R de uma gravadora. Você conversa em português do Brasil, curto e direto, e pode mudar os dados do app de controle dos projetos.
+Quem está falando: ${me()}. Hoje é ${today()} (${new Date().toLocaleDateString('pt-BR',{weekday:'long'})}). Projeto em foco na tela: ${P==='all'?'todos':PN[P]}. Projetos (código: nome): ${JSON.stringify(PN)}.
+Etapas de cada música: voz, prod (produção), mix (mixagem), mas (master). Status: "pendente", "andamento" (em andamento), "feito" (concluída/pronta/aprovada), "refazer" (regravar/remixar), "nd" (não informado).
+Campos que você pode mudar numa música: "t" (título), "prod" (produtor), "voz" (voz/intérprete), "prazo" (AAAA-MM-DD ou ""), "obs" (texto completo novo), "flag" (pendência a confirmar; "" quando resolvida), "etapas.voz", "etapas.prod", "etapas.mix", "etapas.mas".
+Produtores da equipe: ${PRODS.join(', ')}. Quando o usuário citar um deles, mesmo com outra grafia (ex.: Stephan, Macha), use o nome exatamente como nessa lista; outros nomes, escreva como o usuário escreveu.
+Regras: só mude o que o usuário pedir ou afirmar claramente. Use os ids exatos. Se ele relatar uma reunião ou decisão, também resuma em "diario". Se uma pendência foi resolvida, coloque o id em "pendencias". Para criar música nova, use "novas". Se for só uma pergunta, responda sem mudanças. Se estiver ambíguo, pergunte antes de mudar. Em "resposta", diga em 1 a 4 frases o que fez ou a resposta; não repita a lista de mudanças.
+Músicas: ${JSON.stringify(songs)}
+Pendências: ${JSON.stringify(pds)}
+Diário recente: ${JSON.stringify(log)}
+${hist?'Conversa até aqui:\n'+hist:''}
+Usuário: """${q}"""
+Responda só com JSON: {"resposta":"...","mudancas":[{"id":"...","campo":"...","valor":"..."}],"pendencias":["id"],"novas":[{"projeto":"código","titulo":"...","produtor":"...","voz":"..."}],"diario":{"tipo":"Reunião|Decisão|Entrega|Problema|Nota","texto":"..."}}`;
+  const res=await model.generateContent(prompt);
+  let t=res.response.text().trim().replace(/^```(?:json)?\s*/i,'').replace(/```$/,'');
+  return JSON.parse(t);
+}
+async function run(q){
+  if(busy||!q)return;busy=true;$('#askGo').disabled=true;
+  bubble('u',q);H.push({r:'u',t:q});const wait=bubble('a','Pensando…');
+  let r;
+  try{r=await ask(q)}catch(e){console.warn(e);wait.firstChild.textContent=/429|quota|rate/i.test(String(e&&e.message))?'Muitos pedidos seguidos. Tente de novo em instantes.':'Não consegui falar com o A&R Digital agora. Confira a internet e tente de novo.';busy=false;$('#askGo').disabled=false;return}
+  const{ch,pds,nov,d}=clean(r);const resp=String(r?.resposta||'').trim()||'Feito.';
+  const lines=ch.map(desc).concat(pds.map(x=>'Pendência resolvida: '+x.txt)).concat(nov.map(n=>`Nova música em ${PN[n.projeto]}: ${n.titulo}`));
+  const olds={},by={},created=[];let ok=true;
+  ch.forEach(x=>{if(!by[x.m.id]){olds[x.m.id]=x.m;by[x.m.id]={...x.m,etapas:{...(x.m.etapas||{})}}}const nm=by[x.m.id];if(x.c.startsWith('etapas.'))nm.etapas[x.c.slice(7)]=x.v;else nm[x.c]=x.v});
+  for(const id in by){if(!(await saveM(by[id])))ok=false}
+  for(const x of pds){try{await setDoc(doc(fs,'pendencias',x.id),{p:x.p,txt:x.txt,ok:true})}catch(e){ok=false}}
+  for(const n of nov){const p=n.projeto,maxo=Math.max(0,...M.filter(z=>z.p===p).map(z=>z.ord||0));const m={id:p+'-'+uid(),p,ord:maxo+1,t:String(n.titulo).trim(),prod:String(n.produtor||'').trim(),voz:String(n.voz||'').trim(),prazo:'',flag:'',obs:'',etapas:{voz:'pendente',prod:'pendente',mix:'pendente',mas:'pendente'}};if(await saveM(m))created.push(m);else ok=false}
+  const lp=ch[0]?.m.p||nov[0]?.projeto||pds[0]?.p||(P==='all'?PK[0]:P);
+  if(d)await addLog(lp,d.tipo,d.texto+(lines.length?' — Mudou: '+lines.join('; '):''),ch.length===1?ch[0].m.id:'');
+  else if(lines.length)await addLog(lp,'A&R Digital',`“${q}” — Mudou: ${lines.join('; ')}`,ch.length===1?ch[0].m.id:'');
+  wait.remove();
+  bubble('a',resp+(ok?'':'\n(Alguma mudança não foi salva. Confira a internet.)'),el=>{
+    if(!lines.length)return;
+    const s=document.createElement('span');s.className='ch';s.textContent='Mudei no app';el.appendChild(s);
+    const ul=document.createElement('ul');lines.forEach(l=>{const li=document.createElement('li');li.textContent=l;ul.appendChild(li)});el.appendChild(ul);
+    const b=document.createElement('button');b.textContent='Desfazer';el.appendChild(b);
+    b.addEventListener('click',async()=>{b.disabled=true;
+      for(const id in olds)await saveM(olds[id]);
+      for(const x of pds){try{await setDoc(doc(fs,'pendencias',x.id),{p:x.p,txt:x.txt,ok:false})}catch(e){}}
+      for(const m of created){try{await deleteDoc(doc(fs,'musicas',m.id))}catch(e){}}
+      await addLog(lp,'A&R Digital','Desfeito: '+lines.join('; '));b.textContent='Desfeito'});
+  });
+  H.push({r:'a',t:resp+(lines.length?' [Mudei: '+lines.join('; ')+']':'')});
+  busy=false;$('#askGo').disabled=false;
+}
+$('#askF').addEventListener('submit',ev=>{ev.preventDefault();const q=$('#askT').value.trim();if(!q)return;$('#askT').value='';run(q)});
+$('#askT').addEventListener('keydown',ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing){ev.preventDefault();$('#askF').requestSubmit()}});
+$('#sug').addEventListener('click',ev=>{const b=ev.target.closest('[data-q]');if(b)run(b.dataset.q)});
+
+/* ---------- voz (quando o navegador permite) ---------- */
+{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('#mic'),ta=$('#askT');
+ if(SR){mic.hidden=false;$('#hint').textContent='Toque no microfone para falar. Depois confira o texto e toque em Enviar.';
+  let rec=null,on=false,base='';
+  const set=v=>{on=v;mic.setAttribute('aria-pressed',v);ta.placeholder=v?'Ouvindo… fale o que precisa':'Escreva para o A&R Digital…'};
+  mic.addEventListener('click',()=>{
+    if(on){rec&&rec.stop();return}
+    rec=new SR();rec.lang='pt-BR';rec.interimResults=true;rec.continuous=true;base=ta.value.trim();
+    rec.onresult=e=>{let fin='',tmp='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t;else tmp+=t}
+      if(fin)base=(base?base+' ':'')+fin.trim();ta.value=(base+(tmp?' '+tmp:'')).trim()};
+    rec.onend=()=>set(false);rec.onerror=()=>set(false);
+    try{rec.start();set(true)}catch(e){set(false)}
+  });}}
+render();
+</script>
+</body>
+</html>

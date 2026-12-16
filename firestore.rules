@@ -1,0 +1,16 @@
+rules_version = '2';
+// Só quem está na lista "equipe" pode ler e escrever.
+// Troque/adicione os e-mails exatamente como foram cadastrados no Authentication.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function equipe() {
+      return request.auth != null && request.auth.token.email in [
+        "jefferson.junior@mousik.com",
+        "ojohngloria@gmail.com"
+      ];
+    }
+    match /{document=**} {
+      allow read, write: if equipe();
+    }
+  }
+}
