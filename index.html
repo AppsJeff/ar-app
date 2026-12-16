@@ -324,14 +324,14 @@ footer{padding:24px 0 40px;font-size:13px}
 <footer class="wrap muted">A&amp;R App · dados no Firebase da empresa · A&amp;R Digital com Gemini</footer>
 </div>
 
-<script src="config.js?v=2026-12-16-3"></script>
+<script src="config.js?v=2026-12-16-4"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, updateProfile } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
-import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+import { getFirestore, collection, doc, setDoc, getDoc, deleteDoc, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-ai.js";
 
-const VERSAO='2026-12-16-3';
+const VERSAO='2026-12-16-4';
 /* atualiza sozinho quando houver versão nova publicada */
 (async()=>{try{const r=await fetch('versao.json?t='+Date.now(),{cache:'no-store'});const v=(await r.json()).versao;
   if(v&&v!==VERSAO){const k='arReload-'+v;if(!sessionStorage.getItem(k)){sessionStorage.setItem(k,'1');location.replace(location.pathname+'?v='+encodeURIComponent(v))}}}catch(e){}})();
@@ -382,7 +382,7 @@ onAuthStateChanged(auth,u=>{
   $('#who').textContent='Olá, '+me();
   ready=0;$('#status').textContent='Carregando…';
   const err=e=>{console.warn(e);$('#status').textContent=e&&e.code==='permission-denied'?'Seu e-mail não está liberado nas regras do banco. Fale com o Jeferson.':'Não consegui ler os dados. Confira a internet.'};
-  const seen={};const first=c=>{if(!seen[c]){seen[c]=1;if(++ready===3)$('#status').textContent=''}};
+  const seen={};const first=c=>{if(!seen[c]){seen[c]=1;if(++ready===3){$('#status').textContent='';if(M.length)syncPlanilha()}}};
   unsub.push(onSnapshot(collection(fs,'musicas'),{includeMetadataChanges:true},s=>{
     M=s.docs.map(d=>({id:d.id,...d.data()}));
     if(!s.metadata.fromCache){first('musicas');if(s.empty)seed()}
@@ -408,6 +408,34 @@ async function seed(){
   seeding=false;
 }
 $('#seedB').addEventListener('click',seed);
+/* completa com a planilha do John o que estiver faltando (produtor, voz, observações), sem apagar o que vocês já mudaram */
+const PLAN_V=2;let syncing=false;
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const vazio=v=>!String(v||'').trim()||/^(a definir|nao informado|—|-)$/i.test(norm(v));
+async function syncPlanilha(){
+  if(syncing)return;syncing=true;
+  try{
+    const ref=doc(fs,'config','planilha');const cur=await getDoc(ref);
+    if(cur.exists()&&(cur.data().versao||0)>=PLAN_V){syncing=false;return}
+    const d=await (await fetch('dados-iniciais.json',{cache:'no-store'})).json();
+    const bt=writeBatch(fs);let n=0,add=0;const fixed=[];
+    for(const s of d.musicas){
+      const ex=M.find(m=>m.id===s.id)||M.find(m=>m.p===s.p&&norm(m.t)===norm(s.t));
+      if(!ex){const{id,...r}=s;bt.set(doc(fs,'musicas',id),{...r,porUlt:'Planilha do John',quandoUlt:Date.now()});add++;continue}
+      const up={};
+      if(vazio(ex.prod)&&!vazio(s.prod))up.prod=s.prod;
+      if(!String(ex.voz||'').trim()&&s.voz)up.voz=s.voz;
+      if(!String(ex.obs||'').trim()&&s.obs)up.obs=s.obs;
+      if(!ex.etapas)up.etapas=s.etapas;
+      if(Object.keys(up).length){const{id,...r}=ex;bt.set(doc(fs,'musicas',ex.id),{...r,...up,porUlt:'Planilha do John',quandoUlt:Date.now()});n++;if(up.prod)fixed.push(`${ex.t}: ${up.prod}`)}
+    }
+    for(const x of d.pendencias){if(!PD.find(z=>z.id===x.id)){const{id,...r}=x;bt.set(doc(fs,'pendencias',id),r)}}
+    bt.set(ref,{versao:PLAN_V,quando:Date.now(),por:me()});
+    if(n||add)bt.set(doc(fs,'registros','planilha-v'+PLAN_V),{p:'jc',tipo:'Nota',txt:`Dados completados com a planilha do John: ${n} música(s) atualizada(s)${add?`, ${add} adicionada(s)`:''}.${fixed.length?' Produtores: '+fixed.join('; ')+'.':''}`,m:'',quando:Date.now(),por:me()});
+    await bt.commit();
+  }catch(e){console.warn('sync planilha',e)}
+  syncing=false;
+}
 
 /* ---------- lógica ---------- */
 function next(m){
